@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="344" height="414" viewBox="0 0 344 414" role="img" aria-labelledby="title">
+  <title id="title">HomeDash E-Ink mit Wetter und Kalender als Textgrafik</title>
+  <rect x="1" y="1" width="342" height="412" rx="16" fill="#f3f0e9" stroke="#cbc6bc"/>
+  <g fill="#292724" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="15" xml:space="preserve">
+    <text x="19" y="29" textLength="306" lengthAdjust="spacingAndGlyphs">╭────────────────────────────────╮</text>
+    <text x="19" y="48" textLength="306" lengthAdjust="spacingAndGlyphs">│ ╭────────────────────────────╮ │</text>
+    <text x="19" y="67" textLength="306" lengthAdjust="spacingAndGlyphs">│ │          HOMEDASH          │ │</text>
+    <text x="19" y="86" textLength="306" lengthAdjust="spacingAndGlyphs">│ │          13.12.2026        │ │</text>
+    <text x="19" y="105" textLength="306" lengthAdjust="spacingAndGlyphs">│ │                            │ │</text>
+    <text x="19" y="124" textLength="306" lengthAdjust="spacingAndGlyphs">│ │     \ | /                  │ │</text>
+    <text x="19" y="143" textLength="306" lengthAdjust="spacingAndGlyphs">│ │   ── (●) ──     6 °C       │ │</text>
+    <text x="19" y="162" textLength="306" lengthAdjust="spacingAndGlyphs">│ │     / | \    Heute 8 / 2   │ │</text>
+    <text x="19" y="181" textLength="306" lengthAdjust="spacingAndGlyphs">│ │                            │ │</text>
+    <text x="19" y="200" textLength="306" lengthAdjust="spacingAndGlyphs">│ │   Mo     Di     Mi    Do   │ │</text>
+    <text x="19" y="219" textLength="306" lengthAdjust="spacingAndGlyphs">│ │   7°     5°     6°    8°   │ │</text>
+    <text x="19" y="238" textLength="306" lengthAdjust="spacingAndGlyphs">│ │                            │ │</text>
+    <text x="19" y="257" textLength="306" lengthAdjust="spacingAndGlyphs">│ │     Sonne  08:04 / 16:25   │ │</text>
+    <text x="19" y="276" textLength="306" lengthAdjust="spacingAndGlyphs">│ │  ────────────────────────  │ │</text>
+    <text x="19" y="295" textLength="306" lengthAdjust="spacingAndGlyphs">│ │          KALENDER          │ │</text>
+    <text x="19" y="314" textLength="306" lengthAdjust="spacingAndGlyphs">│ │  14.12. - Pflanzen gießen  │ │</text>
+    <text x="19" y="333" textLength="306" lengthAdjust="spacingAndGlyphs">│ │                            │ │</text>
+    <text x="19" y="352" textLength="306" lengthAdjust="spacingAndGlyphs">│ │  WLAN       Stand 09:30    │ │</text>
+    <text x="19" y="371" textLength="306" lengthAdjust="spacingAndGlyphs">│ ╰────────────────────────────╯ │</text>
+    <text x="19" y="390" textLength="306" lengthAdjust="spacingAndGlyphs">╰────────────────────────────────╯</text>
+  </g>
+</svg>

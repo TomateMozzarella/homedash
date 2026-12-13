@@ -25,6 +25,8 @@ esphome:
           timeout: 60s
       - delay: 3s
       - script.execute: refresh_screen
+      # Optionaler Deep Sleep. Diese Aktion und die Blöcke weiter unten aktivieren.
+      # - script.execute: sleep_when_ready
 
 esp32:
   board: esp32dev
@@ -67,10 +69,28 @@ script:
     then:
       - component.update: eink_display
 
-# Optionales Akkupaket für Boards mit MAX17043, siehe README.
-# packages:
-#   battery: !include battery-max17043.yaml
-#   sleep: !include deep-sleep.yaml
+  # Deep Sleep. Zusammen mit den beiden Blöcken darunter und on_boot aktivieren.
+  # - id: sleep_when_ready
+  #   then:
+  #     - delay: 2min
+  #     - wait_until:
+  #         condition:
+  #           lambda: return id(keep_awake).has_state() && !id(keep_awake).state;
+  #     - deep_sleep.enter: homedash_sleep
+
+# deep_sleep:
+#   id: homedash_sleep
+#   sleep_duration: 60min
+#
+# binary_sensor:
+#   - platform: homeassistant
+#     id: keep_awake
+#     entity_id: input_boolean.homedash_keep_awake
+
+# Akkuanzeige. Diesen Bus und den MAX17048 unter sensor aktivieren.
+# i2c:
+#   sda: GPIO21
+#   scl: GPIO22
 
 globals:
   - id: battery_percent
@@ -79,6 +99,15 @@ globals:
     initial_value: 'NAN'
 
 sensor:
+  # MAX17048 am I²C-Bus. Erfordert ESPHome 2026.11 oder neuer.
+  # - platform: max17048
+  #   update_interval: 5s
+  #   battery_level:
+  #     name: Akkustand
+  #     on_value:
+  #       then:
+  #         - lambda: id(battery_percent) = x;
+
   - platform: wifi_signal
     id: wifi_strength
     update_interval: 60s

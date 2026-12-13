@@ -1,40 +1,22 @@
 # HomeDash · E-Ink für Home Assistant
 
-```text
-         ╭────────────────────────────────╮
-         │ ╭────────────────────────────╮ │
-         │ │          HOMEDASH          │ │
-         │ │          13.12.2026        │ │
-         │ │                            │ │
-         │ │     \ | /                  │ │
-         │ │   ── (●) ──     6 °C       │ │
-         │ │     / | \    Heute 8 / 2   │ │
-         │ │                            │ │
-         │ │   Mo     Di     Mi    Do   │ │
-         │ │   7°     5°     6°    8°   │ │
-         │ │                            │ │
-         │ │     Sonne  08:04 / 16:25   │ │
-         │ │  ────────────────────────  │ │
-         │ │          KALENDER          │ │
-         │ │  14.12. - Pflanzen gießen  │ │
-         │ │                            │ │
-         │ │  WLAN       Stand 09:30    │ │
-         │ ╰────────────────────────────╯ │
-         ╰────────────────────────────────╯
-```
+<p align="center">
+  <img src="docs/homedash-ascii.svg" width="344" alt="HomeDash E-Ink mit Wetter und Kalender als ASCII-Vorschau">
+</p>
 
-Wetter, Vier-Tage-Vorschau, Sonnenzeiten und bis zu drei Termine auf einem 7,5-Zoll-E-Paper im Hochformat. Home Assistant liefert die Daten, ein ESP32 zeichnet die Anzeige.
+Wetter, Vier-Tage-Vorschau, Sonnenzeiten und bis zu drei Termine auf einem 7,5-Zoll-E-Paper im Hochformat. Home Assistant liefert die Daten, ein ESP32 zeichnet die Anzeige. Der gezeigte Aufbau steckt mit 3D-gedrucktem Displayhalter, Standfuß und Akkuhalter in einem IKEA RÖDALM-Rahmen. Die STL-/STEP-Dateien und die Aufbauunterlagen gehören zum Printables-Modell.
 
 [Hardware](#1-hardware-anschließen) · [Home Assistant](#2-home-assistant-vorbereiten) · [ESPHome](#3-esphome-einrichten) · [Flashen](#4-flashen-und-verbinden) · [Akkubetrieb](#optionaler-akkubetrieb) · [Fehlersuche](#fehlersuche)
 
 ## 1. Hardware anschließen
 
-Die Vorlage verwendet ein klassisches ESP32-Board (`esp32dev`) und ein Waveshare 7.5″ E-Paper **(B) V3** mit 800 × 480 Pixeln und passender SPI-Treiberplatine. Der ausgewählte ESPHome-Treiber rendert in Schwarzweiß. Prüfe den Versionsaufkleber am Panel und die Pinbeschriftung deiner Treiberplatine vor dem Anschließen. [ESPHome-Dokumentation zum Waveshare-Treiber](https://esphome.io/components/display/waveshare_epaper/)
+Der RÖDALM-Aufbau verwendet ein **Waveshare e-Paper ESP32 Driver Board Rev 3** mit ESP32-WROOM-32E und ein Waveshare **7,5″ (B) V3**-Panel mit 800 × 480 Pixeln. Das Panel kann Rot, Schwarz und Weiß darstellen. Die Firmware nutzt den Schwarzweiß-Treiber `7.50in-bV3`. Prüfe vorab die Modellrevision des Panels. [ESPHome-Treiberdokumentation](https://esphome.io/components/display/waveshare_epaper/)
 
-| Display-Treiber | ESP32 |
+1. Trenne USB und Akku. Verbinde das Panel über das Flachbandkabel und die passende Adapterplatine mit dem FPC-Anschluss des Waveshare-Boards. Beachte die Ausrichtung der Kontakte und verriegele die Steckverbinder. [Waveshare-Board-Dokumentation](https://www.waveshare.com/wiki/E-Paper_ESP32_Driver_Board)
+2. Für die Erstinstallation genügt ein USB-Datenkabel am Waveshare-Board. Die SPI-Signale sind auf diesem Board intern verdrahtet. Die Tabelle zeigt die Zuordnung in der Firmware.
+
+| Display-Signal | Interner ESP32-GPIO |
 | --- | --- |
-| GND | GND |
-| VCC | Versorgung nach Datenblatt der Treiberplatine |
 | CLK / SCK | GPIO13 |
 | DIN / MOSI | GPIO14 |
 | CS | GPIO15 |
@@ -42,7 +24,7 @@ Die Vorlage verwendet ein klassisches ESP32-Board (`esp32dev`) und ein Waveshare
 | BUSY | GPIO25 |
 | RST | GPIO26 |
 
-Trenne beim Verdrahten die Stromversorgung. Das Panel wird über seine Treiberplatine angeschlossen. Verwende 3,3-V-kompatible Signale am ESP32. Bei einem Waveshare-ESP32-Treiberboard können die Pins bereits intern verbunden sein. Gleiche die Tabelle mit dessen Pinout ab. Für die Erstinstallation brauchst du ein USB-Datenkabel.
+Der Akkuaufbau verwendet zusätzlich ein **Adafruit BQ25185**-Ladeboard mit 3,3-V-Regler und einen **Adafruit MAX17048**-Akkumonitor. Dessen I²C-Signale liegen auf SDA = GPIO21 und SCL = GPIO22. Für die Stromversorgung und den LiPo-Anschluss gelten die Anschlussbezeichnungen der tatsächlichen Platinen. [Adafruit BQ25185 Pinout](https://learn.adafruit.com/adafruit-bq25185-usb-dc-solar-charger-with-3-3v-buck-board/pinouts) · [Adafruit MAX17048 Pinout](https://learn.adafruit.com/adafruit-max17048-lipoly-liion-fuel-gauge-and-battery-monitor/pinouts)
 
 ## 2. Home Assistant vorbereiten
 
@@ -62,7 +44,14 @@ Trenne beim Verdrahten die Stromversorgung. Das Panel wird über seine Treiberpl
 
 1. Installiere **ESPHome Device Builder** aus dem App-Store von Home Assistant und starte die App. Für Home Assistant Container kannst du ESPHome separat betreiben. [ESPHome-Installation](https://esphome.io/install/) · [Erste Schritte](https://esphome.io/install/getting-started/)
 2. Lege [`esphome/homedash.yaml`](esphome/homedash.yaml) im Konfigurationsordner von ESPHome ab. Bei der Home-Assistant-App ist das üblicherweise `/config/esphome/`. In einer separaten ESPHome-Installation ist es der Ordner, aus dem ESPHome deine Geräte-YAML liest.
-3. Lege im selben Ordner `secrets.yaml` anhand von [`secrets.example.yaml`](esphome/secrets.example.yaml) an. Falls die Datei schon vorhanden ist, ergänze die fehlenden Einträge. Verwende deine WLAN-Daten, einen Base64-kodierten API-Schlüssel aus 32 zufälligen Bytes und ein eigenes OTA-Passwort. [ESPHome Native API](https://esphome.io/components/api/) · [ESPHome Secrets](https://esphome.io/guides/yaml/#secrets-and-the-secrets-yaml-file)
+3. Lege im selben Ordner `secrets.yaml` an oder ergänze eine vorhandene Datei. Das ist neben `homedash.yaml` die einzige Datei für ESPHome. Die zweite `homedash.yaml` im Repository ist das Home-Assistant-Template aus Schritt 2.
+
+   ```yaml
+   wifi_ssid: "DEIN_WLAN"
+   wifi_password: "DEIN_WLAN_PASSWORT"
+   homedash_api_key: "DEIN_BASE64_API_SCHLUESSEL"
+   homedash_ota_password: "DEIN_OTA_PASSWORT"
+   ```
 
    Mit Python kannst du die beiden Geräte-Zugangsdaten lokal erzeugen.
 
@@ -91,8 +80,10 @@ Beim ersten Build lädt ESPHome Nunito und Material Design Icons herunter. Der B
 
 ## Optionaler Akkubetrieb
 
-- **Akkuanzeige** – Kopiere [`battery-max17043.yaml`](esphome/battery-max17043.yaml) neben die Geräte-YAML und aktiviere unter `packages` die Zeile `battery`. Das Paket setzt einen MAX17043 am I²C-Bus voraus. Prüfe SDA und SCL für dein Board. [ESPHome MAX17043](https://esphome.io/components/sensor/max17043/)
-- **Deep Sleep** – Lege in Home Assistant den Schalter-Helfer `input_boolean.homedash_keep_awake` an und schalte ihn für die Einrichtung ein. Kopiere [`deep-sleep.yaml`](esphome/deep-sleep.yaml) neben die Geräte-YAML und aktiviere unter `packages` die Zeile `sleep`. Bei ausgeschaltetem Helfer bleibt der ESP ab Start zwei Minuten wach und schläft danach 60 Minuten. Schalte den Helfer vor einem OTA-Update ein. Ein schlafender ESP empfängt die Änderung beim nächsten Aufwachen. [ESPHome Deep Sleep](https://esphome.io/components/deep_sleep/)
+Alle Optionen stehen direkt in [`esphome/homedash.yaml`](esphome/homedash.yaml).
+
+- **Akkuanzeige** – Entferne die Kommentarzeichen im markierten `i2c:`-Block und beim `max17048`-Eintrag unter `sensor:`. Lass die Einrückung erhalten. Dafür brauchst du ESPHome ab 2026.11. [ESPHome MAX17048](https://esphome.io/components/sensor/max17048/)
+- **Deep Sleep** – Lege in Home Assistant den Schalter-Helfer `input_boolean.homedash_keep_awake` an. Aktiviere in der Geräte-YAML die markierten Blöcke `deep_sleep:`, `binary_sensor:` und den `sleep_when_ready`-Ablauf unter `script:` und seinen Aufruf unter `on_boot`. Bei ausgeschaltetem Helfer bleibt der ESP ab Start mindestens zwei Minuten wach und schläft danach 60 Minuten. Schalte den Helfer vor einem OTA-Update ein. Ein schlafender ESP empfängt die Änderung beim nächsten Aufwachen. [ESPHome Deep Sleep](https://esphome.io/components/deep_sleep/)
 
 ## Fehlersuche
 
@@ -103,3 +94,7 @@ Beim ersten Build lädt ESPHome Nunito und Material Design Icons herunter. Der B
 | Wetter oder Tageswerte zeigen Striche | Prüfe die Attribute in `sensor.homedash_weather`. Manche Anbieter liefern weniger als vier Folgetage oder kein Tagesminimum. |
 | „Keine Termine“ | Prüfe die Kalenderliste und rufe `calendar.get_events` unter **Entwicklerwerkzeuge → Aktionen** für eine der Entitäten auf. |
 | USB-Port fehlt | Prüfe das Datenkabel und teste einen anderen USB-Port. Manche Boards brauchen beim Verbindungsaufbau die BOOT-Taste. |
+
+## Lizenz
+
+Die Software und Dokumentation in diesem Repository stehen unter der [MIT-Lizenz](LICENSE). Für die 3D-Druckdateien gilt die Lizenz am Printables-Modell.
