@@ -6,7 +6,14 @@
 
 HomeDash shows weather, a four-day forecast, sunrise and sunset times, and up to three calendar events. It uses a Waveshare 7.5-inch (B) V3 e-paper panel in an IKEA RÖDALM frame, driven in black and white by a Waveshare e-Paper ESP32 Driver Board Rev 3.
 
-[Hardware](#hardware) · [Setup](#setup) · [Dashboard controls](#dashboard-controls) · [Battery options](#battery-options)
+[3D print files](#3d-print-files) · [Hardware](#hardware) · [Setup](#setup) · [Dashboard controls](#dashboard-controls) · [Battery options](#battery-options)
+
+## 3D print files
+
+The display holder, stand, and battery holder are available as STL and STEP files.
+
+**Printables model** · Link to be added.
+<!-- Replace the line above with [HomeDash on Printables](https://www.printables.com/model/YOUR_MODEL_ID). -->
 
 ## Hardware
 
