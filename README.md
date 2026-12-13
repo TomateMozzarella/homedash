@@ -12,7 +12,7 @@ HomeDash shows weather, a four-day forecast, sunrise and sunset times, and up to
 
 The display holder, stand, and battery holder are available as STL and STEP files.
 
-[Download the IKEA RÖDALM E-Ink Frame on Printables](https://www.printables.com/model/1834242-ikea-rodalm-eink-frame)
+[Download the Files on Printables](https://www.printables.com/model/1834242-ikea-rodalm-eink-frame)
 
 ## Hardware
 
