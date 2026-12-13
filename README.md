@@ -1,7 +1,7 @@
 # HomeDash · E-Ink for Home Assistant
 
 <p align="center">
-  <img src="docs/homedash-ascii.svg" width="344" height="376" alt="ASCII preview of the HomeDash weather and calendar display">
+  <img src="docs/homedash-ascii.svg" width="320" height="528" alt="Portrait ASCII preview of HomeDash with a simulated E-Ink refresh">
 </p>
 
 HomeDash shows weather, a four-day forecast, sunrise and sunset times, and up to three calendar events. It uses a Waveshare 7.5-inch (B) V3 e-paper panel in an IKEA RÖDALM frame, driven in black and white by a Waveshare e-Paper ESP32 Driver Board Rev 3.
