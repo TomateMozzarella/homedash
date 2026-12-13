@@ -1,0 +1,157 @@
+# Wetter-Entität hier einmal eintragen. Der Anbieter muss Tagesprognosen liefern.
+- triggers:
+    - trigger: homeassistant
+      event: start
+    - trigger: time_pattern
+      minutes: "/15"
+  actions:
+    - variables:
+        weather_entity: weather.forecast_home
+    - action: weather.get_forecasts
+      target:
+        entity_id: "{{ weather_entity }}"
+      data:
+        type: daily
+      response_variable: daily
+      continue_on_error: true
+    - variables:
+        forecast: "{{ (daily | default({})).get(weather_entity, {}).get('forecast', []) }}"
+        today: >-
+          {% set result = namespace(day={}) %}
+          {% for item in forecast %}
+            {% set date = as_datetime(item.get('datetime'), none) %}
+            {% if date is not none and as_local(date).date() == now().date() %}
+              {% set result.day = item %}
+            {% endif %}
+          {% endfor %}
+          {{ result.day }}
+        future: >-
+          {% set result = namespace(days=[]) %}
+          {% for item in forecast | sort(attribute='datetime') %}
+            {% set date = as_datetime(item.get('datetime'), none) %}
+            {% if date is not none and as_local(date).date() > now().date() %}
+              {% set result.days = result.days + [item] %}
+            {% endif %}
+          {% endfor %}
+          {{ result.days }}
+  sensor:
+    - name: HomeDash Weather
+      unique_id: homedash_weather
+      default_entity_id: sensor.homedash_weather
+      state: "{{ states(weather_entity) }}"
+      attributes:
+        weather_condition_now: >-
+          {% set condition = states(weather_entity) %}
+          {% if is_state('sun.sun', 'below_horizon') and condition == 'sunny' %}
+            clear-night
+          {% elif is_state('sun.sun', 'below_horizon') and condition == 'partlycloudy' %}
+            night-partly-cloudy
+          {% else %}
+            {{ condition }}
+          {% endif %}
+        weather_temperature: >-
+          {{ state_attr(weather_entity, 'temperature') | float('unknown') }}
+        sunrise: >-
+          {{ as_timestamp(state_attr('sun.sun', 'next_rising'), none) | timestamp_custom('%H:%M', true, '--:--') }}
+        sunset: >-
+          {{ as_timestamp(state_attr('sun.sun', 'next_setting'), none) | timestamp_custom('%H:%M', true, '--:--') }}
+        weather_temperature_today: >-
+          {{ (today).get('temperature', 'unknown') }}
+        weather_templow_today: >-
+          {{ (today).get('templow', 'unknown') }}
+        weather_temperature_0: >-
+          {{ (future[0] | default({})).get('temperature', 'unknown') }}
+        weather_templow_0: >-
+          {{ (future[0] | default({})).get('templow', 'unknown') }}
+        weather_condition_0: >-
+          {{ (future[0] | default({})).get('condition', 'unknown') }}
+        weather_timestamp_0: >-
+          {{ as_timestamp((future[0] | default({})).get('datetime'), none) | timestamp_custom('%a', true, '--') }}
+        weather_temperature_1: >-
+          {{ (future[1] | default({})).get('temperature', 'unknown') }}
+        weather_templow_1: >-
+          {{ (future[1] | default({})).get('templow', 'unknown') }}
+        weather_condition_1: >-
+          {{ (future[1] | default({})).get('condition', 'unknown') }}
+        weather_timestamp_1: >-
+          {{ as_timestamp((future[1] | default({})).get('datetime'), none) | timestamp_custom('%a', true, '--') }}
+        weather_temperature_2: >-
+          {{ (future[2] | default({})).get('temperature', 'unknown') }}
+        weather_templow_2: >-
+          {{ (future[2] | default({})).get('templow', 'unknown') }}
+        weather_condition_2: >-
+          {{ (future[2] | default({})).get('condition', 'unknown') }}
+        weather_timestamp_2: >-
+          {{ as_timestamp((future[2] | default({})).get('datetime'), none) | timestamp_custom('%a', true, '--') }}
+        weather_temperature_3: >-
+          {{ (future[3] | default({})).get('temperature', 'unknown') }}
+        weather_templow_3: >-
+          {{ (future[3] | default({})).get('templow', 'unknown') }}
+        weather_condition_3: >-
+          {{ (future[3] | default({})).get('condition', 'unknown') }}
+        weather_timestamp_3: >-
+          {{ as_timestamp((future[3] | default({})).get('datetime'), none) | timestamp_custom('%a', true, '--') }}
+
+# Optional. Beispiel unten durch eigene Kalender ersetzen.
+# calendar_entities: [] deaktiviert Termine.
+- triggers:
+    - trigger: homeassistant
+      event: start
+    - trigger: time_pattern
+      minutes: "/5"
+  actions:
+    - variables:
+        calendar_entities: []
+        # calendar_entities:
+        #   - calendar.mein_kalender
+        #   - calendar.weiterer_kalender
+    - if:
+        - condition: template
+          value_template: "{{ calendar_entities | length > 0 }}"
+      then:
+        - action: calendar.get_events
+          target:
+            entity_id: "{{ calendar_entities }}"
+          data:
+            start_date_time: "{{ now().replace(hour=0, minute=0, second=0, microsecond=0).isoformat() }}"
+            end_date_time: "{{ (now().replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=7)).isoformat() }}"
+          response_variable: calendars
+          continue_on_error: true
+    - variables:
+        events: >-
+          {% set result = namespace(events=[]) %}
+          {% for calendar in (calendars | default({})).values() %}
+            {% for event in calendar.get('events', []) %}
+              {% set result.events = result.events + [{
+                'start': as_timestamp(event.start, 0), 'summary': event.summary
+              }] %}
+            {% endfor %}
+          {% endfor %}
+          {{ result.events | sort(attribute='start') }}
+  sensor:
+    - name: HomeDash Calendar
+      unique_id: homedash_calendar
+      default_entity_id: sensor.homedash_calendar
+      state: "{{ events | length }}"
+      attributes:
+        event_1: >-
+          {% set event = events[0] | default(none) %}
+          {% if event %}
+            {{ event.start | timestamp_custom('%d.%m.') }} - {{ event.summary | replace('\n', ' ') | truncate(30, true, '...') }}
+          {% else %}
+            Keine Termine
+          {% endif %}
+        event_2: >-
+          {% set event = events[1] | default(none) %}
+          {% if event %}
+            {{ event.start | timestamp_custom('%d.%m.') }} - {{ event.summary | replace('\n', ' ') | truncate(30, true, '...') }}
+          {% else %}
+            -
+          {% endif %}
+        event_3: >-
+          {% set event = events[2] | default(none) %}
+          {% if event %}
+            {{ event.start | timestamp_custom('%d.%m.') }} - {{ event.summary | replace('\n', ' ') | truncate(30, true, '...') }}
+          {% else %}
+            -
+          {% endif %}
