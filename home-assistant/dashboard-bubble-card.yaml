@@ -1,0 +1,125 @@
+type: vertical-stack
+cards:
+  - type: markdown
+    content: "## HomeDash"
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+      - type: custom:bubble-card
+        card_type: button
+        button_type: state
+        show_state: true
+        state_background: false
+        entity: sensor.homedash_wifi_signal
+        name: Wi-Fi Signal
+        icon: mdi:wifi
+        tap_action:
+          action: more-info
+        button_action:
+          tap_action:
+            action: more-info
+      - type: custom:bubble-card
+        card_type: button
+        button_type: state
+        show_state: true
+        state_background: false
+        entity: sensor.homedash_display_last_update
+        name: Last Display Update
+        icon: mdi:clock-outline
+        tap_action:
+          action: more-info
+        button_action:
+          tap_action:
+            action: more-info
+      - type: custom:bubble-card
+        card_type: button
+        button_type: state
+        show_state: true
+        state_background: false
+        entity: sensor.homedash_display_refresh_count
+        name: Refreshes Since Boot
+        icon: mdi:counter
+        tap_action:
+          action: more-info
+        button_action:
+          tap_action:
+            action: more-info
+      - type: custom:bubble-card
+        card_type: button
+        button_type: switch
+        show_state: true
+        state_background: false
+        entity: input_boolean.homedash_keep_awake
+        name: Keep Awake
+        icon: mdi:power-sleep
+        tap_action:
+          action: toggle
+        button_action:
+          tap_action:
+            action: toggle
+      - type: custom:bubble-card
+        card_type: button
+        button_type: button
+        show_state: false
+        state_background: false
+        entity: button.homedash_refresh_display
+        name: Refresh Display
+        icon: mdi:monitor-refresh
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.homedash_refresh_display
+        button_action:
+          tap_action:
+            action: perform-action
+            perform_action: button.press
+            target:
+              entity_id: button.homedash_refresh_display
+      - type: custom:bubble-card
+        card_type: button
+        button_type: button
+        show_state: false
+        state_background: false
+        entity: button.homedash_restart
+        name: Restart
+        icon: mdi:restart
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.homedash_restart
+          confirmation:
+            text: Restart HomeDash?
+        button_action:
+          tap_action:
+            action: perform-action
+            perform_action: button.press
+            target:
+              entity_id: button.homedash_restart
+            confirmation:
+              text: Restart HomeDash?
+      - type: custom:bubble-card
+        card_type: button
+        button_type: button
+        show_state: false
+        state_background: false
+        entity: button.homedash_shutdown
+        name: Shutdown
+        icon: mdi:power
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.homedash_shutdown
+          confirmation:
+            text: Shut down HomeDash? Use the physical reset or power switch to start it again.
+        button_action:
+          tap_action:
+            action: perform-action
+            perform_action: button.press
+            target:
+              entity_id: button.homedash_shutdown
+            confirmation:
+              text: Shut down HomeDash? Use the physical reset or power switch to start it again.

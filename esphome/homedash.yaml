@@ -25,7 +25,7 @@ esphome:
           timeout: 60s
       - delay: 3s
       - script.execute: refresh_screen
-      # Optionaler Deep Sleep. Diese Aktion und die Blöcke weiter unten aktivieren.
+      # Optional deep sleep. Enable this action and the blocks below.
       # - script.execute: sleep_when_ready
 
 esp32:
@@ -53,11 +53,13 @@ time:
 
 button:
   - platform: template
-    name: Display aktualisieren
+    name: Refresh Display
     on_press:
       - script.execute: refresh_screen
   - platform: restart
-    name: Neustart
+    name: Restart
+  - platform: shutdown
+    name: Shutdown
 
 interval:
   - interval: ${refresh_interval}
@@ -68,8 +70,13 @@ script:
   - id: refresh_screen
     then:
       - component.update: eink_display
+      - lambda: |-
+          id(display_refresh_count).publish_state(++id(refresh_count));
+          const auto now = id(ha_time).now();
+          if (now.is_valid())
+            id(display_last_update).publish_state(now.timestamp);
 
-  # Deep Sleep. Zusammen mit den beiden Blöcken darunter und on_boot aktivieren.
+  # Deep sleep. Enable this script, the two blocks below, and its on_boot call.
   # - id: sleep_when_ready
   #   then:
   #     - delay: 2min
@@ -87,31 +94,48 @@ script:
 #     id: keep_awake
 #     entity_id: input_boolean.homedash_keep_awake
 
-# Akkuanzeige. Diesen Bus und den MAX17048 unter sensor aktivieren.
+# Battery level. Enable this bus and the MAX17048 entry under sensor.
 # i2c:
 #   sda: GPIO21
 #   scl: GPIO22
 
 globals:
+  - id: refresh_count
+    type: int
+    restore_value: false
+    initial_value: '0'
   - id: battery_percent
     type: float
     restore_value: false
     initial_value: 'NAN'
 
 sensor:
-  # MAX17048 am I²C-Bus. Erfordert ESPHome 2026.11 oder neuer.
+  # MAX17048 over I²C. Requires ESPHome 2026.11 or later.
   # - platform: max17048
   #   update_interval: 5s
   #   battery_level:
-  #     name: Akkustand
+  #     name: Battery Level
   #     on_value:
   #       then:
   #         - lambda: id(battery_percent) = x;
 
   - platform: wifi_signal
     id: wifi_strength
+    name: WiFi Signal
+    entity_category: diagnostic
     update_interval: 60s
-    internal: true
+  - platform: template
+    name: Display Last Update
+    id: display_last_update
+    device_class: timestamp
+    entity_category: diagnostic
+    update_interval: never
+  - platform: template
+    name: Display Refresh Count
+    id: display_refresh_count
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    update_interval: never
   - platform: homeassistant
     id: weather_temperature
     entity_id: ${weather_data_entity}
@@ -269,7 +293,7 @@ display:
     lambda: |-
       const auto now = id(ha_time).now();
       if (!now.is_valid()) {
-        it.print(240, 380, id(body_font), TextAlign::TOP_CENTER, "Warte auf Home Assistant");
+        it.print(240, 380, id(body_font), TextAlign::TOP_CENTER, "Waiting for Home Assistant");
         return;
       }
 
@@ -313,7 +337,7 @@ display:
       it.print(115, 175, id(weather_large), TextAlign::TOP_CENTER, weather_icon(id(current_condition).state));
       it.print(300, 158, id(temperature_font), TextAlign::TOP_CENTER,
                temperature(id(weather_temperature).state).c_str());
-      it.printf(240, 278, id(body_font), TextAlign::TOP_CENTER, "Heute  %s / %s",
+      it.printf(240, 278, id(body_font), TextAlign::TOP_CENTER, "Today  %s / %s",
                 temperature(id(weather_temperature_today).state).c_str(),
                 temperature(id(weather_templow_today).state).c_str());
 
@@ -329,10 +353,10 @@ display:
         it.print(x, 435, id(body_font), TextAlign::TOP_CENTER, temperature(lows[day]).c_str());
       }
 
-      it.printf(240, 480, id(body_font), TextAlign::TOP_CENTER, "Sonne  %s / %s",
+      it.printf(240, 480, id(body_font), TextAlign::TOP_CENTER, "Sun  %s / %s",
                 text_or(id(sunrise).state, "--:--"), text_or(id(sunset).state, "--:--"));
       it.horizontal_line(65, 532, 350);
-      it.print(240, 552, id(body_font), TextAlign::TOP_CENTER, "KALENDER");
+      it.print(240, 552, id(body_font), TextAlign::TOP_CENTER, "CALENDAR");
       const std::string events[]{id(event_1).state, id(event_2).state, id(event_3).state};
       for (int row = 0; row < 3; ++row) {
         it.start_clipping(40, 588 + row * 32, 440, 618 + row * 32);
@@ -341,10 +365,10 @@ display:
       }
 
       it.horizontal_line(65, 700, 350);
-      it.strftime(240, 722, id(body_font), TextAlign::TOP_CENTER, "Stand %H:%M", now);
+      it.strftime(240, 722, id(body_font), TextAlign::TOP_CENTER, "Updated %H:%M", now);
       if (id(wifi_strength).has_state()) {
-        it.printf(30, 722, id(body_font), "WLAN %.0f dBm", id(wifi_strength).state);
+        it.printf(30, 722, id(body_font), "Wi-Fi %.0f dBm", id(wifi_strength).state);
       }
       if (std::isfinite(id(battery_percent))) {
-        it.printf(450, 722, id(body_font), TextAlign::TOP_RIGHT, "Akku %.0f%%", id(battery_percent));
+        it.printf(450, 722, id(body_font), TextAlign::TOP_RIGHT, "Battery %.0f%%", id(battery_percent));
       }

@@ -1,4 +1,4 @@
-# Wetter-Entität hier einmal eintragen. Der Anbieter muss Tagesprognosen liefern.
+# Set your weather entity here. Its provider must support daily forecasts.
 - triggers:
     - trigger: homeassistant
       event: start
@@ -92,8 +92,8 @@
         weather_timestamp_3: >-
           {{ as_timestamp((future[3] | default({})).get('datetime'), none) | timestamp_custom('%a', true, '--') }}
 
-# Optional. Beispiel unten durch eigene Kalender ersetzen.
-# calendar_entities: [] deaktiviert Termine.
+# Optional. Replace the examples below with your own calendar entities.
+# calendar_entities: [] disables calendar events.
 - triggers:
     - trigger: homeassistant
       event: start
@@ -103,8 +103,8 @@
     - variables:
         calendar_entities: []
         # calendar_entities:
-        #   - calendar.mein_kalender
-        #   - calendar.weiterer_kalender
+        #   - calendar.my_calendar
+        #   - calendar.another_calendar
     - if:
         - condition: template
           value_template: "{{ calendar_entities | length > 0 }}"
@@ -139,7 +139,7 @@
           {% if event %}
             {{ event.start | timestamp_custom('%d.%m.') }} - {{ event.summary | replace('\n', ' ') | truncate(30, true, '...') }}
           {% else %}
-            Keine Termine
+            No events
           {% endif %}
         event_2: >-
           {% set event = events[1] | default(none) %}
